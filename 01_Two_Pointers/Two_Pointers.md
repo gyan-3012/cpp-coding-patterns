@@ -37,6 +37,10 @@ while (i < j)
 | Valid Word Abbreviation | Letter match, number skip |
 | Strobogrammatic Number | Match rotated pairs (6↔9, 0↔0...) |
 | Minimum Moves to Palindrome | Match from right, swap to position |
+| Next Palindrome Using Same Digits | Next permutation of left half, then mirror to build larger palindrome |
+| Lowest Common Ancestor of a Binary Tree III | Move up via parent; jump to other starting node at root |
+| Count Pairs Whose Sum is Less than Target | Sort ascending; if sum < target add (high - low) and low++, else high-- |
+| Count Subarrays With Fixed Bounds | Track last minK, maxK, and out-of-bounds index; add max(0, min(min_pos, max_pos) - left_bound) |
 
 ---
 
@@ -940,6 +944,224 @@ moves +=
 (n / 2) - i
 
 No swaps needed
+```
+---
+
+# 12) Next Palindrome Using Same Digits
+
+```text
+if (len == 1) return ""
+
+left = first n/2 digits
+if (!nextPermutation(left)) return ""
+
+mid = (len is odd) ? numStr[n/2] : ""
+return (left + mid + reverse(left) > numStr) ? result : ""
+```
+
+**Example**
+
+```text
+"123321" -> left = "123" -> nextPerm = "132" -> mirror -> "132231" ✅
+```
+
+**STL**
+
+```cpp
+reverse(begin, end)
+```
+
+- Reverses range after `i`; mirrors `left`.
+
+```cpp
+swap(a, b)
+```
+
+- Swaps digit at `i` with `j`.
+
+**Key**
+
+```text
+Compute the next lexicographical permutation of the left half and mirror it (keeping the middle digit unchanged if odd length).
+```
+
+**Pointer Movement**
+
+```text
+Scan from end of left half with i to find digits[i] < digits[i + 1], then scan from end with j for digits[j] > digits[i], swap, and reverse suffix.
+```
+
+**Complexity**
+
+```text
+Time  : O(n)
+n = length of the input string
+
+Space : O(n)
+For storing the left half and the resulting palindrome
+```
+
+**Remember**
+
+```text
+Return "" if length is 1, no larger permutation of left half exists, or the mirrored palindrome is not greater than numStr.
+Keep the middle digit fixed for odd-length strings.
+```
+
+---
+
+# 13) Lowest Common Ancestor of a Binary Tree III
+
+```text
+ptr1 = p
+ptr2 = q
+
+while (ptr1 != ptr2):
+    ptr1 = (ptr1->parent != nullptr) ? ptr1->parent : q
+    ptr2 = (ptr2->parent != nullptr) ? ptr2->parent : p
+
+return ptr1
+```
+
+**Example**
+
+```text
+p = 25, q = 75 (both share parent 50) -> meet at 50 ✅
+```
+
+**Key**
+
+```text
+Switching starting points after reaching the top makes both pointers travel the same total distance to meet at the LCA.
+```
+
+**Pointer Movement**
+
+```text
+Move up via parent pointer; when reaching nullptr (no parent), jump to the other starting node.
+```
+
+**Complexity**
+
+```text
+Time  : O(h)
+h = height of the tree (each pointer may traverse up to h steps in worst case)
+
+Space : O(1)
+Only two pointers are maintained in constant space
+```
+
+**Remember**
+
+```text
+Root is not given, so traverse upward using parent pointers.
+Jump to the other starting node when parent is nullptr (not when the current pointer itself is nullptr).
+```
+
+---
+
+# 14) Count Pairs Whose Sum is Less than Target
+
+```text
+sort nums ascending
+count = 0, low = 0, high = n - 1
+
+while low < high:
+    if nums[low] + nums[high] < target:
+        count += high - low
+        low++
+    else:
+        high--
+
+return count
+```
+
+**Example**
+
+```text
+Sorted nums with low < high and nums[low] + nums[high] < target -> adds (high - low) valid pairs for current low, then increments low.
+```
+
+**Key**
+
+```text
+In a sorted array, if nums[low] + nums[high] < target, every index from low + 1 to high paired with low also has sum < target.
+```
+
+**Pointer Movement**
+
+```text
+Start low at 0 and high at n - 1; increment low when sum < target, otherwise decrement high until low < high no longer holds.
+```
+
+**Complexity**
+
+```text
+Time  : O(n log n)
+Sorting takes O(n log n) and single two-pointer traversal takes O(n)
+
+Space : O(n)
+Creates a new list to store sorted elements; two-pointer traversal uses constant extra space
+```
+
+**Remember**
+
+```text
+Count index pairs (i, j) with i < j, not distinct values; values and target may be negative.
+Add (high - low) when sum < target before moving low forward so smaller high values are counted together.
+```
+
+---
+
+# 15) Count Subarrays With Fixed Bounds
+
+```text
+min_pos = max_pos = left_bound = -1, count = 0
+
+for i from 0 to n - 1:
+    if nums[i] < minK or nums[i] > maxK:
+        left_bound = i, min_pos = max_pos = -1
+    if nums[i] == minK: min_pos = i
+    if nums[i] == maxK: max_pos = i
+    if min_pos != -1 and max_pos != -1:
+        count += max(0, min(min_pos, max_pos) - left_bound)
+
+return count
+```
+
+**Example**
+
+```text
+With min_pos and max_pos valid (not -1), earliest valid start is min(min_pos, max_pos) + 1 -> adds (earliest_start - (left_bound + 1)) valid subarrays ending at i.
+```
+
+**Key**
+
+```text
+Track the latest positions of minK, maxK, and any out-of-range element so valid starting indices ending at i can be counted in a single pass.
+```
+
+**Pointer Movement**
+
+```text
+Advance index i left-to-right across nums; update min_pos/max_pos on matches, or set left_bound = i and reset min_pos/max_pos to -1 outside [minK, maxK].
+```
+
+**Complexity**
+
+```text
+Time  : O(n)
+n = length of nums (single traversal with constant-time operations per step)
+
+Space : O(1)
+Only a fixed number of extra variables are used
+```
+
+**Remember**
+
+```text
+Subarrays must be contiguous and have min equal to minK and max equal to maxK (no elements outside [minK, maxK]).
+Out-of-range elements invalidate earlier subarrays by advancing left_bound to i and resetting min_pos and max_pos to -1.
 ```
 
 ---
