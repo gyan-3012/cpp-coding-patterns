@@ -41,6 +41,8 @@ while (i < j)
 | Lowest Common Ancestor of a Binary Tree III | Move up via parent; jump to other starting node at root |
 | Count Pairs Whose Sum is Less than Target | Sort ascending; if sum < target add (high - low) and low++, else high-- |
 | Count Subarrays With Fixed Bounds | Track last minK, maxK, and out-of-bounds index; add max(0, min(min_pos, max_pos) - left_bound) |
+| Get the Maximum Score | Two pointers on sorted arrays; take max running sum + switch at equal elements |
+| Find the Lexicographically Largest String From Box II | Two pointers i, j with offset k; skip shared prefixes in O(n) |
 
 ---
 
@@ -1162,6 +1164,131 @@ Only a fixed number of extra variables are used
 ```text
 Subarrays must be contiguous and have min equal to minK and max equal to maxK (no elements outside [minK, maxK]).
 Out-of-range elements invalidate earlier subarrays by advancing left_bound to i and resetting min_pos and max_pos to -1.
+```
+
+---
+
+# 16) Get the Maximum Score
+
+```text
+i = 0, j = 0, sum1 = 0, sum2 = 0
+
+while i < n and j < m:
+    if nums1[i] < nums2[j]: sum1 += nums1[i++]
+    else if nums1[i] > nums2[j]: sum2 += nums2[j++]
+    else:
+        best = max(sum1, sum2) + nums1[i]
+        sum1 = sum2 = best
+        i++, j++
+
+add remaining elements of nums1 to sum1 and nums2 to sum2
+return max(sum1, sum2) % MOD
+```
+
+**Example**
+
+```text
+nums1 = [2, 4, 5, 8, 10], nums2 = [4, 6, 8, 9] -> 30 ✅
+```
+
+**STL**
+
+```cpp
+max(a, b)
+```
+
+- Picks larger running sum at each matching value and at final return.
+
+**Key**
+
+```text
+Accumulate sums independently on both sorted arrays and merge at common values using max(sum1, sum2) + common value.
+```
+
+**Pointer Movement**
+
+```text
+Advance pointer with smaller value and add to its sum; when equal, add common value to max(sum1, sum2), sync both sums, and advance both i and j.
+```
+
+**Complexity**
+
+```text
+Time  : O(n + m)
+n = length of nums1, m = length of nums2 (single pass through both arrays)
+
+Space : O(1)
+Only pointer indices and running sum variables are used
+```
+
+**Remember**
+
+```text
+Sorted arrays, distinct elements per array, switch only on equal values.
+Modulo 10^9 + 7 on final answer, 64-bit sums before modulo to avoid overflow.
+```
+
+---
+
+# 17) Find the Lexicographically Largest String From Box II
+
+```text
+if numFriends == 1: return word
+i = 0, j = 1
+
+while j < n:
+    k = 0
+    while j + k < n and word[i + k] == word[j + k]: k++
+    if j + k < n and word[j + k] > word[i + k]:
+        temp = i, i = j
+        j = max(j + 1, temp + k + 1)
+    else:
+        j = j + k + 1
+
+return substring starting at i of length (n - numFriends + 1)
+```
+
+**Example**
+
+```text
+word = "dbca", numFriends = 2 -> "dbc" ✅
+```
+
+**STL**
+
+```cpp
+max(a, b)
+```
+
+- Advances `j` past overlapping positions when switching best start `i` to `j`.
+
+**Key**
+
+```text
+Track best start i and candidate start j using offset k to skip common prefixes and jump past compared regions in a single pass.
+```
+
+**Pointer Movement**
+
+```text
+Advance k while word[i + k] == word[j + k]; on mismatch, if word[j + k] > word[i + k] set i = j and jump j to max(j + 1, temp + k + 1), else set j = j + k + 1.
+```
+
+**Complexity**
+
+```text
+Time  : O(n)
+n = length of word (each character compared at most a constant number of times; j skips redundant regions)
+
+Space : O(1)
+Constant space is used for pointer variables only
+```
+
+**Remember**
+
+```text
+numFriends == 1 returns full word; max segment length = len(word) - numFriends + 1.
+Update i = j only when word[j + k] > word[i + k]; skip shared prefix via k.
 ```
 
 ---
